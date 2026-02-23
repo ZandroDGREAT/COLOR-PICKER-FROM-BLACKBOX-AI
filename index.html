@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChromaHarmony - Color Palette Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d0d0d;
+            --bg-card: #1a1a1a;
+            --border-card: #2a2a2a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #888888;
+            --accent: #ff6b6b;
+            --hover: rgba(255,255,255,0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        /* Color Picker Section */
+        .picker-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .picker-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .color-input-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .color-input-wrapper input[type="color"] {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        .color-input-wrapper input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-input-wrapper input[type="color"]::-webkit-color-swatch {
+            border: 3px solid var(--border-card);
+            border-radius: 50%;
+        }
+
+        .color-display {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .current-color-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 16px;
+            border: 2px solid var(--border-card);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hex-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hex-input-group label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .hex-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-primary);
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-card);
+        }
+
+        .hex-input-wrapper span {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+        }
+
+        .hex-input-wrapper input {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            width: 90px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        .color-values {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .color-values span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .random-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .random-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.25s both;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-primary);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .control-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 14px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .control-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .palette-type-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .palette-type-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .palette-type-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .palette-type-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Palette Grid */
+        .palettes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        .palette-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .palette-card:nth-child(1) { animation-delay: 0.3s; }
+        .palette-card:nth-child(2) { animation-delay: 0.4s; }
+        .palette-card:nth-child(3) { animation-delay: 0.5s; }
+        .palette-card:nth-child(4) { animation-delay: 0.6s; }
+        .palette-card:nth-child(5) { animation-delay: 0.7s; }
+        .palette-card:nth-child(6) { animation-delay: 0.8s; }
+
+        .palette-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .palette-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--hover);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .palette-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .palette-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .color-swatches {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .swatch {
+            flex: 1;
+            min-width: 60px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .swatch:hover {
+            transform: scale(1.05);
+        }
+
+        .swatch-color {
+            height: 60px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swatch:hover .swatch-color {
+            box-shadow: 0 0 20px currentColor;
+        }
+
+        .swatch-hex {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .swatch-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 2px;
+            opacity: 0.7;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 64px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-card);
+            animation: fadeInUp 0.6s ease-out 0.8s both;
+        }
+
+        footer p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 32px;
+            }
+
+            .tagline {
+                font-size: 16px;
+            }
+
+            .picker-content {
+                gap: 24px;
+            }
+
+            .palettes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .swatch {
+                min-width: 50px;
+            }
+
+            .controls-section {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .palette-card {
+                padding: 20px;
+            }
+
+            .swatch {
+                min-width: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ChromaHarmony</h1>
+            <p class="tagline">Generate beautiful color palettes based on color theory</p>
+        </header>
+
+        <section class="picker-section">
+            <div class="picker-content">
+                <div class="color-input-wrapper">
+                    <input type="color" id="colorPicker" value="#ff6b6b">
+                </div>
+                
+                <div class="color-display">
+                    <div class="current-color-preview" id="colorPreview"></div>
+                </div>
+
+                <div class="color-values" id="colorValues">
+                    <span>HSL: - , -% , -%</span>
+                    <span>RGB: -, -, -</span>
+                </div>
+
+                <div class="hex-input-group">
+                    <label>Hex Code</label>
+                    <div class="hex-input-wrapper">
+                        <span>#</span>
+                        <input type="text" id="hexInput" value="FF6B6B" maxlength="6">
+                    </div>
+                </div>
+
+                <button class="random-btn" id="randomBtn">🎲 Random</button>
+            </div>
+        </section>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <div class="control-group">
+                <span class="control-label">Colors per palette:</span>
+                <div class="control-buttons" id="colorCountButtons">
+                    <button class="control-btn" data-count="2">2</button>
+                    <button class="control-btn" data-count="3">3</button>
+                    <button class="control-btn" data-count="4">4</button>
+                    <button class="control-btn" data-count="5">5</button>
+                    <button class="control-btn" data-count="6">6</button>
+                    <button class="control-btn" data-count="8">8</button>
+                </div>
+            </div>
+            <div class="palette-type-selector" id="paletteTypeSelector">
+                <button class="palette-type-btn active" data-type="all">All Types</button>
+                <button class="palette-type-btn" data-type="complementary">Complementary</button>
+                <button class="palette-type-btn" data-type="analogous">Analogous</button>
+                <button class="palette-type-btn" data-type="triadic">Triadic</button>
+                <button class="palette-type-btn" data-type="split">Split-Comp</button>
+                <button class="palette-type-btn" data-type="tetradic">Tetradic</button>
+                <button class="palette-type-btn" data-type="monochromatic">Mono</button>
+            </div>
+        </div>
+
+        <div class="palettes-grid" id="palettesGrid">
+            <!-- Palettes will be generated here -->
+        </div>
+
+        <footer>
+            <p>Built with ❤️ using color theory principles</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        // Color utility functions
+        function hexToHsl(hex) {
+            let r = parseInt(hex.substring(0, 2), 16) / 255;
+            let g = parseInt(hex.substring(2, 4), 16) / 255;
+            let b = parseInt(hex.substring(4, 6), 16) / 255;
+
+            let max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                let d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function hslToHex(h, s, l) {
+            s /= 100;
+            l /= 100;
+            let c = (1 - Math.abs(2 * l - 1)) * s;
+            let x = c * (1 - Math.abs((h / 60) % 2 - 1));
+            let m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+
+            if (0 <= h && h < 60) { r = c; g = x; b = 0; }
+            else if (60 <= h && h < 120) { r = x; g = c; b = 0; }
+            else if (120 <= h && h < 180) { r = 0; g = c; b = x; }
+            else if (180 <= h && h < 240) { r = 0; g = x; b = c; }
+            else if (240 <= h && h < 300) { r = x; g = 0; b = c; }
+            else if (300 <= h && h < 360) { r = c; g = 0; b = x; }
+
+            r = Math.round((r + m) * 255).toString(16).padStart(2, '0');
+            g = Math.round((g + m) * 255).toString(16).padStart(2, '0');
+            b = Math.round((b + m) * 255).toString(16).padStart(2, '0');
+
+            return (r + g + b).toUpperCase();
+        }
+
+        function hexToRgb(hex) {
+            let r = parseInt(hex.substring(0, 2), 16);
+            let g = parseInt(hex.substring(2, 4), 16);
+            let b = parseInt(hex.substring(4, 6), 16);
+            return { r, g, b };
+        }
+
+        function rotateHue(h, degrees) {
+            return (h + degrees + 360) % 360;
+        }
+
+        // Color palette generators with configurable color count
+        function generateComplementary(h, s, l, count) {
+            const colors = [{ h, s, l, label: 'Base' }];
+            const complementHue = rotateHue(h, 180);
+            colors.push({ h: complementHue, s, l, label: 'Complement' });
+            
+            for (let i = 2; i < count; i++) {
+                const lightnessOffset = ((i % 2 === 0) ? 1 : -1) * Math.ceil(i / 2) * 10;
+                colors.push({
+                    h: i % 2 === 0 ? h : complementHue,
+                    s: Math.max(0, Math.min(100, s + (i > 2 ? (i - 2) * 5 : 0))),
+                    l: Math.max(10, Math.min(90, l + lightnessOffset)),
+                    label: i % 2 === 0 ? `Base +${lightnessOffset}` : `Comp +${lightnessOffset}`
+                });
+            }
+            return colors.slice(0, count);
+        }
+
+        function generateAnalogous(h, s, l, count) {
+            const colors = [];
+            const step = 30;
+            const totalSpan = (count - 1) * step;
+            const startHue = rotateHue(h, -totalSpan / 2);
+            
+            for (let i = 0; i < count; i++) {
+                const hue = rotateHue(startHue, i * step);
+                colors.push({
+                    h: hue,
+                    s, 
+                    l,
+                    label: `${(i * step) - (totalSpan / 2)}°`
+                });
+            }
+            return colors;
+        }
+
+        function generateTriadic(h, s, l, count) {
+            const colors = [
+                { h, s, l, label: 'Base' },
+                { h: rotateHue(h, 120), s, l, label: '+120°' },
+                { h: rotateHue(h, 240), s, l, label: '+240°' }
+            ];
+            
+            for (let i = 3; i < count; i++) {
+                const baseHue = [h, rotateHue(h, 120), rotateHue(h, 240)][i % 3];
+                const lightnessOffset = ((i % 2 === 0) ? 1 : -1) * Math.ceil(i / 2) * 10;
+                colors.push({
+                    h: baseHue,
+                    s: Math.max(0, Math.min(100, s + (i > 3 ? (i - 3) * 5 : 0))),
+                    l: Math.max(10, Math.min(90, l + lightnessOffset)),
+                    label: `Var ${i - 2}`
+                });
+            }
+            return colors.slice(0, count);
+        }
+
+        function generateSplitComplementary(h, s, l, count) {
+            const colors = [
+                { h, s, l, label: 'Base' },
+                { h: rotateHue(h, 150), s, l, label: '+150°' },
+                { h: rotateHue(h, 210), s, l, label: '+210°' }
+            ];
+            
+            for (let i = 3; i < count; i++) {
+                const baseHue = [h, rotateHue(h, 150), rotateHue(h, 210)][i % 3];
+                const lightnessOffset = ((i % 2 === 0) ? 1 : -1) * Math.ceil(i / 2) * 10;
+                colors.push({
+                    h: baseHue,
+                    s: Math.max(0, Math.min(100, s + (i > 3 ? (i - 3) * 5 : 0))),
+                    l: Math.max(10, Math.min(90, l + lightnessOffset)),
+                    label: `Var ${i - 2}`
+                });
+            }
+            return colors.slice(0, count);
+        }
+
+        function generateTetradic(h, s, l, count) {
+            const colors = [
+                { h, s, l, label: 'Base' },
+                { h: rotateHue(h, 90), s, l, label: '+90°' },
+                { h: rotateHue(h, 180), s, l, label: '+180°' },
+                { h: rotateHue(h, 270), s, l, label: '+270°' }
+            ];
+            
+            for (let i = 4; i < count; i++) {
+                const baseHue = rotateHue(h, ((i - 4) % 4) * 90);
+                const lightnessOffset = ((i % 2 === 0) ? 1 : -1) * Math.ceil(i / 2) * 8;
+                colors.push({
+                    h: baseHue,
+                    s: Math.max(0, Math.min(100, s + (i > 4 ? (i - 4) * 3 : 0))),
+                    l: Math.max(15, Math.min(85, l + lightnessOffset)),
+                    label: `Var ${i - 3}`
+                });
+            }
+            return colors.slice(0, count);
+        }
+
+        function generateMonochromatic(h, s, l, count) {
+            const colors = [];
+            const lightnessRange = 70;
+            const step = lightnessRange / (count - 1);
+            
+            for (let i = 0; i < count; i++) {
+                const newL = Math.max(15, Math.min(85, l - (lightnessRange / 2) + (i * step)));
+                colors.push({
+                    h,
+                    s: Math.max(0, Math.min(100, s - (Math.abs(i - (count / 2)) * 10))),
+                    l: Math.round(newL),
+                    label: `L:${Math.round(newL)}%`
+                });
+            }
+            return colors;
+        }
+
+        // Palette type definitions
+        const paletteTypes = {
+            complementary: {
+                name: 'Complementary',
+                icon: '⚖️',
+                description: 'Colors directly opposite on the color wheel. Creates high contrast and vibrant look.',
+                generator: generateComplementary
+            },
+            analogous: {
+                name: 'Analogous',
+                icon: '🌈',
+                description: 'Colors next to each other on the color wheel. Creates a harmonious, serene look.',
+                generator: generateAnalogous
+            },
+            triadic: {
+                name: 'Triadic',
+                icon: '🔺',
+                description: 'Three colors equally spaced on the color wheel. Offers vibrant contrast while maintaining balance.',
+                generator: generateTriadic
+            },
+            split: {
+                name: 'Split-Complementary',
+                icon: '🔱',
+                description: 'Base color plus two colors adjacent to its complement. Less aggressive than complementary.',
+                generator: generateSplitComplementary
+            },
+            tetradic: {
+                name: 'Tetradic',
+                icon: '🟦',
+                description: 'Four colors forming a rectangle on the color wheel. Rich and varied palette.',
+                generator: generateTetradic
+            },
+            monochromatic: {
+                name: 'Monochromatic',
+                icon: '⬛',
+                description: 'Variations in lightness and saturation of a single color. Creates a clean, unified look.',
+                generator: generateMonochromatic
+            }
+        };
+
+        // DOM elements
+        const colorPicker = document.getElementById('colorPicker');
+        const colorPreview = document.getElementById('colorPreview');
+        const hexInput = document.getElementById('hexInput');
+        const colorValues = document.getElementById('colorValues');
+        const randomBtn = document.getElementById('randomBtn');
+        const palettesGrid = document.getElementById('palettesGrid');
+        const toast = document.getElementById('toast');
+        const colorCountButtons = document.querySelectorAll('#colorCountButtons .control-btn');
+        const paletteTypeButtons = document.querySelectorAll('#paletteTypeSelector .palette-type-btn');
+
+        let currentHex = 'FF6B6B';
+        let colorCount = 3;
+        let selectedPaletteType = 'all';
+
+        function generatePalettes(hex) {
+            currentHex = hex;
+            const hsl = hexToHsl(hex);
+            
+            // Update preview
+            colorPreview.style.backgroundColor = '#' + hex;
+            
+            // Update color values display
+            const rgb = hexToRgb(hex);
+            colorValues.innerHTML = `
+                <span>HSL: ${hsl.h}°, ${hsl.s}%, ${hsl.l}%</span>
+                <span>RGB: ${rgb.r}, ${rgb.g}, ${rgb.b}</span>
+            `;
+
+            // Update CSS variable for accent
+            document.documentElement.style.setProperty('--accent', '#' + hex);
+
+            // Determine which palette types to show
+            let typesToShow = selectedPaletteType === 'all' 
+                ? Object.keys(paletteTypes) 
+                : [selectedPaletteType];
+
+            // Generate palette cards
+            palettesGrid.innerHTML = typesToShow.map(typeKey => {
+                const type = paletteTypes[typeKey];
+                const colors = type.generator(hsl.h, hsl.s, hsl.l, colorCount);
+                return `
+                    <div class="palette-card">
+                        <div class="palette-header">
+                            <div class="palette-icon">${type.icon}</div>
+                            <h3 class="palette-title">${type.name}</h3>
+                        </div>
+                        <p class="palette-description">${type.description}</p>
+                        <div class="color-swatches">
+                            ${colors.map(c => {
+                                const colorHex = hslToHex(c.h, c.s, c.l);
+                                return `
+                                    <div class="swatch" onclick="copyToClipboard('${colorHex}')">
+                                        <div class="swatch-color" style="background-color: #${colorHex}; color: #${colorHex}"></div>
+                                        <div class="swatch-hex">#${colorHex}</div>
+                                        <div class="swatch-label">${c.label}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function copyToClipboard(hex) {
+            navigator.clipboard.writeText('#' + hex).then(() => {
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            });
+        }
+
+        function isValidHex(hex) {
+            return /^[0-9A-Fa-f]{6}$/.test(hex);
+        }
+
+        function generateRandomColor() {
+            const hex = Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+            return hex;
+        }
+
+        // Event listeners
+        colorPicker.addEventListener('input', (e) => {
+            const hex = e.target.value.substring(1).toUpperCase();
+            hexInput.value = hex;
+            generatePalettes(hex);
+        });
+
+        hexInput.addEventListener('input', (e) => {
+            let value = e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '');
+            if (value.length <= 6) {
+                e.target.value = value;
+                if (value.length === 6 && isValidHex(value)) {
+                    colorPicker.value = '#' + value;
+                    generatePalettes(value);
+                }
+            }
+        });
+
+        hexInput.addEventListener('blur', (e) => {
+            let value = e.target.value.toUpperCase();
+            if (!isValidHex(value)) {
+                value = currentHex;
+                e.target.value = value;
+            }
+            colorPicker.value = '#' + value;
+            generatePalettes(value);
+        });
+
+        randomBtn.addEventListener('click', () => {
+            const randomHex = generateRandomColor();
+            hexInput.value = randomHex;
+            colorPicker.value = '#' + randomHex;
+            generatePalettes(randomHex);
+        });
+
+        // Color count buttons
+        colorCountButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                colorCount = parseInt(btn.dataset.count);
+                colorCountButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                generatePalettes(currentHex);
+            });
+        });
+
+        // Set initial color count button as active
+        document.querySelector('#colorCountButtons .control-btn[data-count="3"]').classList.add('active');
+
+        // Palette type selector
+        paletteTypeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedPaletteType = btn.dataset.type;
+                paletteTypeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                generatePalettes(currentHex);
+            });
+        });
+
+        // Initial generation
+        generatePalettes(currentHex);
+    </script>
+</body>
+</html>
